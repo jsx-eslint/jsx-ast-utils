@@ -552,5 +552,15 @@ describe('getLiteralPropValue', () => {
       const actual = getLiteralPropValue(prop);
       assert.equal(actual, expected);
     });
+
+    it('should extract a literal from nested satisfies expressions', () => {
+      const prop = extractProp('<input name={("item" satisfies string) satisfies string} />', 'name');
+      assert.strictEqual(getLiteralPropValue(prop), 'item');
+    });
+
+    it('should preserve the literal extraction rules for values checked by satisfies', () => {
+      const prop = extractProp('<div foo={(label as string) satisfies string} />');
+      assert.strictEqual(getLiteralPropValue(prop), null);
+    });
   });
 });

@@ -1149,6 +1149,16 @@ describe('getPropValue', () => {
 
       assert.equal(actual, expected);
     });
+
+    it('should extract a property value checked by satisfies', () => {
+      const prop = extractProp('<input name={"item" satisfies string} />', 'name');
+      assert.strictEqual(getPropValue(prop), 'item');
+    });
+
+    it('should extract the value from nested satisfies and as expressions', () => {
+      const prop = extractProp('<div foo={(("item" as const) satisfies string) as string} />');
+      assert.strictEqual(getPropValue(prop), 'item');
+    });
   });
 
   describeIfNotBabylon('TSNonNullExpression', () => {
