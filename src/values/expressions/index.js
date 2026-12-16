@@ -64,6 +64,14 @@ const noop = () => null;
 
 const errorMessage = (expression) => `The prop value with an expression type of ${expression} could not be resolved. Please file an issue ( https://github.com/jsx-eslint/jsx-ast-utils/issues/new ) to get this fixed immediately.`;
 
+function unwrapSatisfiesExpression(value) {
+  let expression = value;
+  while (expression.type === 'TSSatisfiesExpression' && expression.expression) {
+    ({ expression } = expression);
+  }
+  return expression;
+}
+
 /**
  * This function maps an AST value node
  * to its correct extractor function for its
@@ -86,6 +94,8 @@ export default function extract(value) {
   } else {
     expression = value;
   }
+
+  expression = unwrapSatisfiesExpression(expression);
   let { type } = expression;
 
   // Typescript NonNull Expression is wrapped & it would end up in the wrong extractor
@@ -94,6 +104,7 @@ export default function extract(value) {
   }
 
   while (type === 'TSAsExpression') {
+    expression = unwrapSatisfiesExpression(expression);
     ({ type } = expression);
     if (expression.expression) {
       ({ expression } = expression);
@@ -171,7 +182,7 @@ const LITERAL_TYPES = {
  */
 export function extractLiteral(value) {
   // Value will not have the expression property when we recurse.
-  const expression = value.expression || value;
+  const expression = unwrapSatisfiesExpression(value.expression || value);
   const { type } = expression;
 
   if (LITERAL_TYPES[type] === undefined) {
